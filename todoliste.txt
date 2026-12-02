@@ -1,0 +1,122 @@
+Voici ta **to-do list** étape par étape, conçue pour aller droit au but et valider toutes les cases de l'image de ton professeur. Coche les étapes au fur et à mesure.
+
+---
+
+### 🟢 PHASE 1 : Initialisation et Firebase (Le socle)
+- [x] **1. Créer le projet Ionic Vue** avec TypeScript :
+  `ionic start monApp blank --type vue --capacitor`
+- [ ] **2. Créer le projet sur la console Firebase**. (À FAIRE PAR TOI)
+- [x] **3. Installer Firebase** dans le projet : `npm install firebase`
+- [x] **4. Configurer Firebase** dans un fichier `src/services/firebase.ts` (avec `initializeApp`).
+- [ ] **5. Activer l'Authentification (Email/Password)** dans la console Firebase. (À FAIRE PAR TOI)
+- [ ] **6. Activer Firestore** (base de données) et **Storage** (pour les images) dans la console Firebase. (À FAIRE PAR TOI)
+- [x] **7. Créer un composable `useAuth.ts`** pour gérer le `login`, `logout` et l'état de l'utilisateur connecté.
+
+### 🔵 PHASE 2 : Login Firebase (Étape 1 du prof)
+- [x] **8. Créer la page `LoginPage.vue`**.
+- [x] **9. Ajouter les champs** Email et Mot de passe (`ion-input`).
+- [x] **10. Connecter le formulaire** à la fonction `login` de Firebase Auth.
+- [x] **11. Mettre en place un Garde de route (Router Guard)** dans `router/index.ts` pour rediriger vers le Login si l'utilisateur n'est pas connecté.
+
+### 🟡 PHASE 3 : Liste et Fiche (Étape 2 du prof)
+- [x] **12. Créer la page `ListePage.vue`**.
+- [x] **13. Créer la page `DetailPage.vue`**.
+- [x] **14. Configurer les routes** dans le routeur (`/liste`, `/detail/:id`, `/ajout`).
+- [x] **15. Dans la Liste**, `onSnapshot` (temps réel) sur Firestore + affichage `ion-card`.
+- [x] **16. Dans la Fiche**, `getDoc` avec l'ID du plat pour afficher les détails.
+- [x] **17. Rendre les cartes de la Liste cliquables** (`router-link`) vers la Fiche.
+
+### 🟠 PHASE 4 : Formulaire avec Upload d'image (Étape 3 du prof)
+- [x] **18. Créer la page `AjoutPage.vue`**.
+- [x] **19. Installer la caméra Capacitor** : `@capacitor/camera`.
+- [x] **20. Bouton "Prendre une photo"** qui utilise `Camera.getPhoto()`.
+- [x] **21. Firebase Storage** : `getStorage`, `ref`, `uploadString`.
+- [x] **22. Logique d'upload** : photo en base64 -> Storage -> URL de téléchargement.
+- [x] **23. Logique Firestore** : ajout d'un document plat + URL de l'image.
+
+### 🔴 PHASE 5 : Notification et Backend (Étape 4 du prof)
+- [x] **24. Installer LocalNotifications** : `@capacitor/local-notifications`.
+- [x] **25. Notification** "Plat ajouté avec succès" (+ Toast) après le formulaire.
+- [x] **26. Firestore backend temps réel** avec `onSnapshot`.
+
+### 📱 PHASE 6 : Préparation Android et APK (Livrable)
+- [x] **27. Compiler l'application Web** : `vite build` (dist généré).
+- [x] **28. Ajouter la plateforme Android** : `cap add android`.
+- [x] **29. Synchroniser** : `cap sync android`.
+- [ ] **30. Ouvrir dans Android Studio** : `ionic cap open android`. (À FAIRE PAR TOI si besoin)
+- [x] **31. Build APK** : `gradlew assembleDebug` -> APK généré.
+- [ ] **32. Récupérer l'APK** et le tester sur un téléphone/émulateur. (À FAIRE PAR TOI)
+
+---
+
+💡 **Conseil pour ne pas te perdre** : Ne passe pas à la phase 2 tant que la phase 1 n'est pas parfaite (si le Login ne marche pas, le reste ne marchera pas). Et surtout, **teste toujours dans le navigateur** (`ionic serve`) avant de compiler pour Android.
+
+
+Find files matching `**/*.{rules,json,env,md,yml,yaml}`
+
+Read 
+Completed with input: {
+  "path": "/home/think/houssena/projetGar/monApp/src/services/firebase.ts"
+}
+
+Read 
+Completed with input: {
+  "path": "/home/think/houssena/projetGar/monApp/src/services/cart.ts"
+}
+
+Read 
+Completed with input: {
+  "path": "/home/think/houssena/projetGar/monApp/src/services/orders.ts"
+}
+
+Read 
+Completed with input: {
+  "path": "/home/think/houssena/projetGar/monApp/src/services/push.ts"
+}
+
+Read 
+Completed with input: {
+  "path": "/home/think/houssena/projetGar/monApp/src/router/index.ts"
+}
+
+Read 
+Completed with input: {
+  "path": "/home/think/houssena/projetGar/monApp/package.json"
+}
+
+Find files matching `src/**/*`
+
+Find files matching `**/firestore.rules`
+
+Find files matching `**/storage.rules`
+
+Find files matching `**/*.{test,spec}.{ts,js}`
+
+Read 
+Completed with input: {
+  "path": "/home/think/houssena/projetGar/monApp/src/services/useAuth.ts"
+}
+
+Voici les améliorations techniques que je prioriserais pour ce projet, au-delà du design.
+
+### Priorité 1 — Sécuriser les rôles et les données
+
+- **Fermer l’accès admin par défaut.** Dans `useAuth.ts`, si `VITE_ADMIN_EMAILS` est absent ou vide, tout utilisateur connecté est considéré admin. Le garde du `routeur` applique la même règle. Il faudrait refuser l’accès par défaut et vérifier le rôle côté Firebase — par exemple avec des custom claims et des règles Firestore/Storage. Je ne vois pas de fichiers de règles Firebase dans le projet.
+- **Fiabiliser la création de commande.** `orders.ts` lit le stock, puis écrit le nouveau stock et la commande dans un batch. Deux achats simultanés peuvent donc s’appuyer sur le même stock. Une transaction ou une opération validée côté serveur éviterait ce risque.
+- **Ne pas faire confiance aux totaux calculés dans l’application.** Le panier et ses codes promo sont gérés côté client dans `cart.ts`. Pour une vraie mise en production, prix, promotions et disponibilité devraient être vérifiés au moment de la commande par une fonction serveur.
+
+### Priorité 2 — Améliorer les commandes et les performances
+
+- **Charger l’historique par utilisateur directement depuis Firestore.** `orders.ts` récupère actuellement les commandes puis filtre par utilisateur dans l’application. Une requête filtrée et paginée réduirait le volume transféré ; les règles Firestore devraient aussi empêcher l’accès aux commandes d’autres utilisateurs.
+- **Paginer le catalogue** quand le nombre de produits augmente, au lieu de tout écouter en continu avec `subscribePlats` dans `ListePage.vue`.
+- **Réduire le bundle JavaScript.** Le build signale un bundle principal d’environ 1,84 Mo. Une analyse du bundle permettrait de repérer les dépendances les plus lourdes et de différer le chargement de certains services ou écrans.
+- **Clarifier la configuration Vite.** Le build signale également un avertissement de compatibilité ESM/CommonJS dans la configuration Vite.
+
+### Priorité 3 — Rendre le projet plus robuste
+
+- **Ajouter des tests** pour les fonctions panier, promotions, rôles et commandes. Aucun test applicatif n’a été repéré sous `src`.
+- **Valider les formulaires** côté interface et côté serveur : prix non négatif, stock entier, adresse obligatoire pour une livraison, commentaire et mot de passe valides.
+- **Améliorer la gestion des erreurs et le suivi.** Certains échecs de stockage local ou de notifications sont ignorés dans `cart.ts` et `notifications.ts`. Un retour compréhensible à l’utilisateur et des journaux adaptés faciliteraient le diagnostic.
+- **Compléter le cycle de commande** : statuts contrôlés côté serveur, notifications à chaque changement et écran de suivi pour le client.
+
+**Mon conseil :** commencer par verrouiller les rôles et les règles Firebase, puis sécuriser la création de commande et le stock. C’est le plus important avant d’ajouter davantage de fonctionnalités.

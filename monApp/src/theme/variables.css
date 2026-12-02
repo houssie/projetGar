@@ -1,0 +1,180 @@
+:root {
+  --ion-color-primary: #14583e;
+  --ion-color-primary-rgb: 20, 88, 62;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #124e37;
+  --ion-color-primary-tint: #2c6952;
+
+  --ion-color-secondary: #df643d;
+  --ion-color-secondary-rgb: 223, 100, 61;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #c45735;
+  --ion-color-secondary-tint: #e37452;
+
+  --ion-color-tertiary: #5260ff;
+  --ion-color-tertiary-rgb: 82, 96, 255;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #4854e0;
+  --ion-color-tertiary-tint: #6370ff;
+
+  --ion-color-success: #2dd36f;
+  --ion-color-success-rgb: 45, 211, 111;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #28ba62;
+  --ion-color-success-tint: #42d77d;
+
+  --ion-color-warning: #e6ac37;
+  --ion-color-warning-rgb: 230, 172, 55;
+  --ion-color-warning-contrast: #000000;
+  --ion-color-warning-contrast-rgb: 0, 0, 0;
+  --ion-color-warning-shade: #ca9730;
+  --ion-color-warning-tint: #e9b64e;
+
+  --ion-color-danger: #eb445a;
+  --ion-color-danger-rgb: 235, 68, 90;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #cf3c4f;
+  --ion-color-danger-tint: #ed576b;
+
+  --ion-color-dark: #222428;
+  --ion-color-dark-rgb: 34, 36, 40;
+  --ion-color-dark-contrast: #ffffff;
+  --ion-color-dark-contrast-rgb: 255, 255, 255;
+  --ion-color-dark-shade: #1e2023;
+  --ion-color-dark-tint: #383a3e;
+
+  --ion-color-medium: #92949c;
+  --ion-color-medium-rgb: 146, 148, 156;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #808289;
+  --ion-color-medium-tint: #9d9fa6;
+
+  --ion-color-light: #f4f5f8;
+  --ion-color-light-rgb: 244, 245, 248;
+  --ion-color-light-contrast: #000000;
+  --ion-color-light-contrast-rgb: 0, 0, 0;
+  --ion-color-light-shade: #d7d8da;
+  --ion-color-light-tint: #f5f6f9;
+
+  --app-background: #f7f3e9;
+  --app-surface: #ffffff;
+  --app-text: #20372b;
+  --app-muted: #718075;
+  --app-border: #e8e1d3;
+  --app-shadow: 0 10px 26px rgb(59 46 25 / 8%);
+}
+
+:root.ion-palette-dark {
+  --app-background: #111915;
+  --app-surface: #1a241e;
+  --app-text: #edf4ef;
+  --app-muted: #a4b2a9;
+  --app-border: #334139;
+  --app-shadow: 0 8px 24px rgb(0 0 0 / 20%);
+}
+
+body {
+  background: var(--app-background);
+  color: var(--app-text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+ion-content {
+  --background: var(--app-background);
+  --color: var(--app-text);
+}
+
+ion-toolbar {
+  --background: var(--app-surface);
+  --color: var(--app-text);
+  --border-color: var(--app-border);
+  --min-height: 58px;
+}
+
+ion-title {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.title-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  line-height: 1.1;
+}
+
+.title-brand > span:last-child {
+  min-width: 0;
+}
+
+ion-card {
+  --background: var(--app-surface);
+  margin: 0;
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+  box-shadow: var(--app-shadow);
+  overflow: hidden;
+}
+
+ion-list {
+  background: transparent;
+}
+
+ion-item {
+  --background: var(--app-surface);
+  --color: var(--app-text);
+  --border-color: var(--app-border);
+}
+
+ion-button {
+  --border-radius: 12px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  --box-shadow: none;
+}
+
+ion-searchbar {
+  --background: var(--app-surface);
+  --border-radius: 14px;
+  --box-shadow: 0 2px 10px rgb(22 53 37 / 5%);
+  --placeholder-color: var(--app-muted);
+  padding-inline: 0;
+}
+
+ion-tab-bar {
+  --background: var(--app-surface);
+  --border: 1px solid var(--app-border);
+  --color: var(--app-muted);
+  --color-selected: var(--ion-color-primary);
+}
+
+ion-button:focus-visible,
+ion-tab-button:focus-visible,
+ion-item:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--ion-color-primary) 45%, transparent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ion-card,
+  ion-button {
+    transition: box-shadow 180ms ease, transform 180ms ease;
+  }
+
+  ion-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 34px rgb(59 46 25 / 13%);
+  }
+
+  ion-button:not([disabled]):hover {
+    transform: translateY(-1px);
+  }
+}
