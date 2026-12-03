@@ -50,6 +50,9 @@
       <ion-button expand="block" fill="clear" color="medium" @click="onRegister">
         Créer un compte
       </ion-button>
+      <ion-button expand="block" fill="clear" color="medium" @click="onResetPassword">
+        Mot de passe oublié ?
+      </ion-button>
     </ion-content>
   </ion-page>
 </template>
@@ -72,11 +75,30 @@ import { useAuth } from '@/services/useAuth';
 import BrandLogo from '@/components/BrandLogo.vue';
 
 const router = useRouter();
-const { login, register } = useAuth();
+const { login, register, resetPassword } = useAuth();
 
 const email = ref('');
 const password = ref('');
 const loading = ref(false);
+
+function authErrorMessage(error: any, fallback: string): string {
+  switch (error?.code) {
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'Email ou mot de passe incorrect.';
+    case 'auth/email-already-in-use':
+      return 'Cette adresse email est déjà utilisée.';
+    case 'auth/invalid-email':
+      return 'Adresse email invalide.';
+    case 'auth/weak-password':
+      return 'Le mot de passe doit contenir au moins 6 caractères.';
+    case 'auth/too-many-requests':
+      return 'Trop de tentatives. Réessayez plus tard.';
+    default:
+      return fallback;
+  }
+}
 
 async function onSubmit() {
   loading.value = true;
@@ -85,7 +107,7 @@ async function onSubmit() {
     router.replace('/liste');
   } catch (e: any) {
     const toast = await toastController.create({
-      message: e?.message ?? 'Erreur de connexion',
+      message: authErrorMessage(e, 'Erreur de connexion'),
       duration: 3000,
       color: 'danger',
     });
@@ -102,7 +124,39 @@ async function onRegister() {
     router.replace('/liste');
   } catch (e: any) {
     const toast = await toastController.create({
-      message: e?.message ?? "Erreur lors de l'inscription",
+      message: authErrorMessage(e, "Erreur lors de l'inscription"),
+      duration: 3000,
+      color: 'danger',
+    });
+    await toast.present();
+  } finally {
+    loading.value = false;
+  }
+}
+async function onResetPassword() {
+  const address = email.value.trim();
+  if (!address) {
+    const toast = await toastController.create({
+      message: 'Saisissez votre email avant de demander la réinitialisation.',
+      duration: 2500,
+      color: 'warning',
+    });
+    await toast.present();
+    return;
+  }
+
+  loading.value = true;
+  try {
+    await resetPassword(address);
+    const toast = await toastController.create({
+      message: 'Un email de réinitialisation vient d’être envoyé.',
+      duration: 3000,
+      color: 'success',
+    });
+    await toast.present();
+  } catch (e: any) {
+    const toast = await toastController.create({
+      message: authErrorMessage(e, 'Impossible d’envoyer l’email de réinitialisation.'),
       duration: 3000,
       color: 'danger',
     });

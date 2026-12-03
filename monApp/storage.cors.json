@@ -1,0 +1,23 @@
+[
+  {
+    "origin": [
+      "https://localhost",
+      "http://localhost",
+      "http://localhost:5173"
+    ],
+    "method": [
+      "GET",
+      "POST",
+      "PUT",
+      "DELETE",
+      "OPTIONS"
+    ],
+    "responseHeader": [
+      "Content-Type",
+      "Authorization",
+      "x-goog-resumable",
+      "X-Firebase-Storage-Download-Token"
+    ],
+    "maxAgeSeconds": 3600
+  }
+]

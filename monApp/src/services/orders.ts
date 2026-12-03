@@ -9,6 +9,7 @@ import {
   query,
   runTransaction,
   serverTimestamp,
+  updateDoc,
   where,
 } from 'firebase/firestore';
 import { db } from '@/services/firebase';
@@ -29,6 +30,17 @@ export interface Order {
 }
 
 const COLLECTION = 'commandes';
+
+export const ORDER_STATUSES = [
+  'en cours',
+  'confirmée',
+  'en préparation',
+  'prête',
+  'livrée',
+  'annulée',
+] as const;
+
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 function newestFirst(orders: Order[]): Order[] {
   return orders.sort((a, b) => {
@@ -119,6 +131,16 @@ export async function fetchAllOrders(): Promise<Order[]> {
   const q = query(collection(db, COLLECTION), orderBy('createdAt', 'desc'));
   const snap = await getDocs(q);
   return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Order) }));
+}
+
+export async function updateOrderStatus(
+  orderId: string,
+  status: OrderStatus,
+): Promise<void> {
+  if (!ORDER_STATUSES.includes(status)) {
+    throw new Error('Statut de commande invalide.');
+  }
+  await updateDoc(doc(db, COLLECTION, orderId), { status });
 }
 
 export function subscribeOrders(
