@@ -12,6 +12,11 @@ import { initPush } from '@/services/push';
 
 onMounted(() => {
   requestPermission();
-  initPush();
+
+  // Les notifications push Android nécessitent google-services.json.
+  // Elles restent désactivées tant que Firebase Cloud Messaging n'est pas configuré.
+  if (import.meta.env.VITE_ENABLE_PUSH === 'true') {
+    initPush();
+  }
 });
 </script>

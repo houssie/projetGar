@@ -57,6 +57,38 @@
         </div>
       </div>
 
+      <div class="list-heading orders-heading">
+        <div>
+          <span class="eyebrow">SUIVI DES COMMANDES</span>
+          <h2>À traiter</h2>
+        </div>
+        <span aria-hidden="true">↗</span>
+      </div>
+      <ion-list class="orders-list">
+        <ion-item v-for="order in orders" :key="order.id" class="order-item">
+          <ion-label>
+            <h2>Commande #{{ order.id?.slice(0, 8) }}</h2>
+            <p>{{ order.items.length }} article(s) · {{ order.total.toFixed(2) }} €</p>
+            <p>{{ order.mode }}{{ order.adresse ? ` · ${order.adresse}` : '' }}</p>
+            <p>{{ formatDate(order.createdAt) }}</p>
+          </ion-label>
+          <ion-select
+            slot="end"
+            :value="order.status"
+            interface="popover"
+            aria-label="Statut de la commande"
+            @ionChange="changeStatus(order, $event.detail.value)"
+          >
+            <ion-select-option v-for="status in ORDER_STATUSES" :key="status" :value="status">
+              {{ status }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+        <ion-item v-if="orders.length === 0">
+          <ion-label>Aucune commande pour le moment.</ion-label>
+        </ion-item>
+      </ion-list>
+
       <div class="list-heading">
         <div>
           <span class="eyebrow">VOS BEST-SELLERS</span>
@@ -88,10 +120,19 @@ import {
   IonLabel,
   IonBadge,
   IonListHeader,
+  IonSelect,
+  IonSelectOption,
+  toastController,
 } from '@ionic/vue';
 import BrandLogo from '@/components/BrandLogo.vue';
 import { Plat, fetchPlats } from '@/services/plats';
-import { Order, fetchAllOrders } from '@/services/orders';
+import {
+  Order,
+  ORDER_STATUSES,
+  OrderStatus,
+  fetchAllOrders,
+  updateOrderStatus,
+} from '@/services/orders';
 import { Review, fetchAllReviews, averageNote } from '@/services/reviews';
 
 const plats = ref<Plat[]>([]);
@@ -115,6 +156,37 @@ const top = computed(() => {
     .sort((a, b) => b.vues - a.vues)
     .slice(0, 5);
 });
+
+function formatDate(value: any): string {
+  const date = value?.toDate?.() ?? (value ? new Date(value) : null);
+  return date && !Number.isNaN(date.getTime())
+    ? date.toLocaleString('fr-FR')
+    : 'Date inconnue';
+}
+
+async function changeStatus(order: Order, value: string) {
+  if (!order.id || !ORDER_STATUSES.includes(value as OrderStatus)) return;
+  const previousStatus = order.status;
+  order.status = value;
+
+  try {
+    await updateOrderStatus(order.id, value as OrderStatus);
+    const toast = await toastController.create({
+      message: 'Statut de la commande mis à jour.',
+      color: 'success',
+      duration: 1800,
+    });
+    await toast.present();
+  } catch (error: any) {
+    order.status = previousStatus;
+    const toast = await toastController.create({
+      message: error?.message ?? 'Impossible de modifier la commande.',
+      color: 'danger',
+      duration: 2500,
+    });
+    await toast.present();
+  }
+}
 
 onMounted(async () => {
   plats.value = await fetchPlats();

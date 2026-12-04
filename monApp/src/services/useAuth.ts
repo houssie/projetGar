@@ -3,6 +3,7 @@ import {
   User,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
   signOut,
   getIdTokenResult,
   onIdTokenChanged,
@@ -73,7 +74,9 @@ export function useAuth() {
     isAdmin.value = false;
   };
 
-  return { user, loading, isLoggedIn, isAdmin, login, register, logout };
+  const resetPassword = (email: string) => sendPasswordResetEmail(auth, email);
+
+  return { user, loading, isLoggedIn, isAdmin, login, register, logout, resetPassword };
 }
 
 export async function getCurrentUser(): Promise<User | null> {

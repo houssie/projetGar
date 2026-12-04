@@ -98,7 +98,7 @@
             </div>
           </div>
           <div class="gallery">
-            <img
+            <ion-img
               v-for="(img, i) in images"
               :key="i"
               :src="img"
@@ -106,10 +106,23 @@
               @click="removeImage(i)"
             />
           </div>
+          <input
+            ref="fileInput"
+            class="hidden-file-input"
+            type="file"
+            accept="image/*"
+            @change="onFileSelected"
+          />
           <ion-button expand="block" fill="outline" @click="takePhoto">
             <ion-icon slot="start" :icon="camera" />
             Ajouter une photo
           </ion-button>
+          <ion-card v-if="uploading && images.length" class="upload-status">
+            <ion-card-content>
+              <ion-label>Envoi des images : {{ uploadProgress }}%</ion-label>
+              <ion-progress-bar :value="uploadProgress / 100" />
+            </ion-card-content>
+          </ion-card>
         </div>
 
         <ion-button expand="block" type="submit" :disabled="uploading" class="ion-margin-top">
@@ -140,6 +153,11 @@ import {
   IonSelectOption,
   IonButton,
   IonIcon,
+  IonImg,
+  IonCard,
+  IonCardContent,
+  IonLabel,
+  IonProgressBar,
   toastController,
 } from '@ionic/vue';
 import { camera } from 'ionicons/icons';
@@ -163,6 +181,8 @@ const promo = ref(false);
 const categorie = ref(CATEGORIES[0]);
 const images = ref<string[]>([]);
 const uploading = ref(false);
+const uploadProgress = ref(0);
+const fileInput = ref<HTMLInputElement | null>(null);
 
 onMounted(async () => {
   if (isEdit.value) {
@@ -184,22 +204,7 @@ onMounted(async () => {
 
 async function takePhoto() {
   if (!Capacitor.isNativePlatform()) {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'image/*';
-    input.style.display = 'none';
-    document.body.appendChild(input);
-    input.onchange = () => {
-      const file = input.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (typeof reader.result === 'string') images.value.push(reader.result);
-      };
-      reader.readAsDataURL(file);
-      input.remove();
-    };
-    input.click();
+    fileInput.value?.click();
     return;
   }
   try {
@@ -219,6 +224,19 @@ async function takePhoto() {
     });
     await toast.present();
   }
+}
+
+function onFileSelected(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    if (typeof reader.result === 'string') images.value.push(reader.result);
+  };
+  reader.readAsDataURL(file);
+  input.value = '';
 }
 
 function removeImage(i: number) {
@@ -301,6 +319,7 @@ async function onSubmit() {
   }
 
   uploading.value = true;
+  uploadProgress.value = 0;
   const uploadedUrls: string[] = [];
   try {
     const productId = isEdit.value ? (route.params.id as string) : createPlatId();
@@ -308,13 +327,22 @@ async function onSubmit() {
 
     for (const [index, image] of images.value.entries()) {
       if (image.startsWith('data:')) {
-        const url = await uploadImage(image, `plats/${productId}/${Date.now()}-${index}`);
+        const url = await uploadImage(
+          image,
+          `plats/${productId}/${Date.now()}-${index}`,
+          (progress) => {
+            const totalImages = Math.max(images.value.length, 1);
+            uploadProgress.value = Math.round(((index + progress / 100) / totalImages) * 100);
+          },
+        );
         uploadedUrls.push(url);
         savedImages.push(url);
       } else if (image.startsWith('http')) {
         savedImages.push(image);
       }
     }
+
+    uploadProgress.value = 100;
 
     const data = {
       nom: productName,

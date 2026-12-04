@@ -17,7 +17,6 @@ service cloud.firestore {
 
       // Temporary checkout exception until stock updates move to a trusted backend.
       allow update: if signedIn()
-        && !isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock'])
         && resource.data.stock is int
         && request.resource.data.stock is int
@@ -67,7 +66,8 @@ service cloud.firestore {
         && request.resource.data.adresse is string
         && request.resource.data.paiement is string
         && request.resource.data.status == 'en cours'
-        && request.resource.data.createdAt is timestamp;
+        // serverTimestamp() est évalué par Firestore comme request.time.
+        && request.resource.data.createdAt == request.time;
       allow update, delete: if isAdmin();
     }
 
