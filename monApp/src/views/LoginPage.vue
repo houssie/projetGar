@@ -45,11 +45,13 @@
         <ion-button expand="block" type="submit" :disabled="loading" class="ion-margin-top">
           {{ loading ? 'Connexion...' : 'Se connecter' }}
         </ion-button>
+        <p>Admin : duponthoussena@gmail.com et mdp:123456</p>
       </form>
 
-      <ion-button expand="block" fill="clear" color="medium" @click="onRegister">
+      <ion-button expand="block" @click="onRegister" class="ion-margin-top">
         Créer un compte
       </ion-button>
+
       <ion-button expand="block" fill="clear" color="medium" @click="onResetPassword">
         Mot de passe oublié ?
       </ion-button>
